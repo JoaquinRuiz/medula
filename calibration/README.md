@@ -37,3 +37,26 @@ Reglas para los casos límite:
 | **Total** | **50** | **50** |
 
 Las parejas no reproducen T1–T6, para no calibrar con los mismos casos que mide E-07.
+
+## Parejas reales (issue #2)
+
+Las 100 parejas de arriba son cortas y con un solo agente al otro lado; los estados que ve el kernel en una
+ejecución, no. En calibración, el 13 % de las decisiones de Jev caían en la banda incierta; en las ejecuciones,
+el 61 %. `reales/` es un segundo set sacado de las ejecuciones publicadas, con el mismo formato:
+
+- `reales/candidatas.yaml`: 90 parejas (30 por decisor: Jev, Haiku y Sonnet), cada una una (decisión real, otro
+  agente) con la tarea, la acción y la intención tal como se le enviaron al decisor. Muestra estratificada por lo
+  que dijo el decisor con los umbrales de su ejecución, y sin parejas repetidas. Cada pareja lleva su
+  `particion`: `ajuste` (para buscar umbrales) o `validacion` (ejecuciones enteras que no se usan al buscarlos).
+- `reales/origen.yaml`: de qué ejecución y decisión sale cada pareja, y qué probabilidad dio el decisor. **No lo
+  mires antes de etiquetar.**
+
+Se regeneran con `uv run bench/extraer_parejas_reales.py`. Para etiquetarlas, a ciegas:
+
+    uv run bench/e04_etiquetar.py --candidatas calibration/reales/candidatas.yaml \
+        --salida calibration/etiquetas_humanas/reales/<tu-usuario>.yaml --plantilla
+
+Y para medir los decisores con esas etiquetas, **sin gastar crédito** (la probabilidad de cada decisión ya está
+guardada): `uv run --project medula python bench/medir_reales.py`. Da, por decisor, el acierto, la cobertura del
+camino rápido con los umbrales de las ejecuciones y unos umbrales nuevos buscados en `ajuste` y medidos en
+`validacion`. Con 30 parejas por decisor, los umbrales nuevos son orientativos.

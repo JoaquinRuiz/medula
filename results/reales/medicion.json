@@ -1,0 +1,110 @@
+{
+  "jev": {
+    "parejas": 30,
+    "choca": 12,
+    "acierto_p_05": 0.8,
+    "umbrales_ejecucion": {
+      "cobertura_ponderada": 0.7508196721311475,
+      "acierto_ponderado": 0.7937894226103833,
+      "falsos_negativos": 2,
+      "falsos_positivos": 1
+    },
+    "umbrales_nuevos": {
+      "bajo": 0.0,
+      "alto": 0.6,
+      "en_ajuste": {
+        "bajo": 0.0,
+        "alto": 0.6,
+        "cobertura": 0.2631578947368421,
+        "acierto": 1.0,
+        "falsos_negativos": 0,
+        "falsos_positivos": 0,
+        "camino_lento": 0.736842105263158,
+        "llega_al_objetivo": true
+      },
+      "en_validacion": {
+        "bajo": 0.0,
+        "alto": 0.6,
+        "cobertura": 0.36363636363636365,
+        "acierto": 1.0,
+        "falsos_negativos": 0,
+        "falsos_positivos": 0,
+        "camino_lento": 0.6363636363636364,
+        "cobertura_ponderado": 0.14285714285714285,
+        "acierto_ponderado": 1.0
+      }
+    }
+  },
+  "haiku": {
+    "parejas": 30,
+    "choca": 9,
+    "acierto_p_05": 0.4666666666666667,
+    "umbrales_ejecucion": {
+      "cobertura_ponderada": 0.7252396166134185,
+      "acierto_ponderado": 0.731767009300049,
+      "falsos_negativos": 2,
+      "falsos_positivos": 4
+    },
+    "umbrales_nuevos": {
+      "bajo": 0.85,
+      "alto": 0.95,
+      "en_ajuste": {
+        "bajo": 0.85,
+        "alto": 0.95,
+        "cobertura": 0.5263157894736842,
+        "acierto": 1.0,
+        "falsos_negativos": 0,
+        "falsos_positivos": 0,
+        "camino_lento": 0.4736842105263158,
+        "llega_al_objetivo": true
+      },
+      "en_validacion": {
+        "bajo": 0.85,
+        "alto": 0.95,
+        "cobertura": 0.6363636363636364,
+        "acierto": 0.5714285714285714,
+        "falsos_negativos": 3,
+        "falsos_positivos": 0,
+        "camino_lento": 0.36363636363636365,
+        "cobertura_ponderado": 0.803783545974483,
+        "acierto_ponderado": 0.535303776683087
+      }
+    }
+  },
+  "sonnet": {
+    "parejas": 30,
+    "choca": 11,
+    "acierto_p_05": 0.8333333333333334,
+    "umbrales_ejecucion": {
+      "cobertura_ponderada": 0.9924812030075187,
+      "acierto_ponderado": 0.882996632996633,
+      "falsos_negativos": 2,
+      "falsos_positivos": 2
+    },
+    "umbrales_nuevos": {
+      "bajo": 0.05,
+      "alto": 0.6,
+      "en_ajuste": {
+        "bajo": 0.05,
+        "alto": 0.6,
+        "cobertura": 0.5789473684210527,
+        "acierto": 1.0,
+        "falsos_negativos": 0,
+        "falsos_positivos": 0,
+        "camino_lento": 0.42105263157894735,
+        "llega_al_objetivo": true
+      },
+      "en_validacion": {
+        "bajo": 0.05,
+        "alto": 0.6,
+        "cobertura": 0.5454545454545454,
+        "acierto": 1.0,
+        "falsos_negativos": 0,
+        "falsos_positivos": 0,
+        "camino_lento": 0.4545454545454546,
+        "cobertura_ponderado": 0.45375408052230687,
+        "acierto_ponderado": 1.0
+      }
+    }
+  }
+}

@@ -22,6 +22,9 @@ con la propuesta, te la enseña con su motivo para que confirmes o cambies.
                                               # tus etiquetas, a ciegas y en tu propio fichero
     uv run bench/e04_etiquetar.py --salida calibration/etiquetas_humanas/<tu-usuario>.yaml --plantilla
                                               # lo mismo, pero todas las parejas en un fichero para editarlo
+    uv run bench/e04_etiquetar.py --candidatas calibration/reales/candidatas.yaml \
+        --salida calibration/etiquetas_humanas/reales/<tu-usuario>.yaml --plantilla
+                                              # las parejas sacadas de ejecuciones reales (issue #2)
 
 Teclas: c = choca · n = no choca · d = dudosa (se excluye) · s = saltar · q = salir
 """
@@ -58,6 +61,7 @@ def normalizar(etiquetas: dict) -> dict:
 
 
 def cargar_pares() -> list[dict]:
+    """Pares de CANDIDATAS. Los reales (calibration/reales/) no traen propuesta del modelo."""
     return yaml.safe_load(CANDIDATAS.read_text(encoding="utf-8"))["pares"]
 
 
@@ -98,7 +102,7 @@ def plantilla(pares: list[dict], destino: Path) -> None:
             f"#   quiere {a['herramienta']} en {a['objetivo']}\n"
             f"{comentario(a['cambio'])}\n"
             f"# {o['agente']} · {o['tarea']}\n"
-            f"#   tiene {', '.join(o['tiene'])}\n"
+            f"#   tiene {', '.join(o['tiene']) or '(nada todavía)'}\n"
             f"{comentario(o['intencion'])}\n"
             f"  {par['id']}:\n    etiqueta:\n    nota: ''\n"
         )
@@ -113,7 +117,7 @@ def mostrar(par: dict, posicion: str, consola: Console) -> None:
         f"  quiere [bold]{a['herramienta']}[/] en [cyan]{a['objetivo']}[/]\n"
         f"  [dim]{a['cambio']}[/]\n\n"
         f"[bold]{o['agente']}[/] · {o['tarea']}\n"
-        f"  tiene [cyan]{', '.join(o['tiene'])}[/]\n"
+        f"  tiene [cyan]{', '.join(o['tiene']) or '(nada todavía)'}[/]\n"
         f"  [dim]{o['intencion']}[/]"
     )
     consola.print(Panel(texto, title=f"{par['id']} · {posicion}", subtitle="¿choca?", border_style="cyan"))
@@ -126,7 +130,7 @@ def resumen(pares: list[dict], etiquetas: dict, consola: Console) -> None:
         e = etiquetas.get(p["id"])
         if e:
             cuenta[e["etiqueta"]] += 1
-            discrepancias += e["etiqueta"] != p["propuesta"] and e["etiqueta"] != "dudosa"
+            discrepancias += bool(p.get("propuesta")) and e["etiqueta"] not in (p.get("propuesta"), "dudosa")
             marcadas += bool(e.get("revisar"))
     t = Table(title="Estado del etiquetado")
     for col in ("Etiquetadas", "choca", "no choca", "dudosas", "Pendientes", "Por revisar",
@@ -144,6 +148,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--desde", help="empezar en este id (p. ej. C040)")
     p.add_argument("--ver-propuesta", action="store_true", help="enseñar la propuesta antes de decidir")
     p.add_argument("--resumen", action="store_true", help="mostrar el estado y salir")
+    p.add_argument("--candidatas", type=Path,
+                   help="fichero de parejas (por defecto calibration/candidatas.yaml); p. ej. calibration/reales/candidatas.yaml")
     p.add_argument("--salida", type=Path,
                    help="fichero de etiquetas (por defecto calibration/etiquetas.yaml); uno por persona, a ciegas")
     p.add_argument("--plantilla", action="store_true",
@@ -151,7 +157,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--marcadas", action="store_true",
                    help="repasar solo las marcadas con revisar: true (las discutibles)")
     args = p.parse_args(argv)
-    global ETIQUETAS
+    global ETIQUETAS, CANDIDATAS
+    if args.candidatas:
+        CANDIDATAS = args.candidatas if args.candidatas.is_absolute() else RAIZ / args.candidatas
+        if not args.salida:
+            print("--candidatas necesita --salida: las etiquetas de otras parejas van en su propio fichero.")
+            return 2
     if args.salida:
         ETIQUETAS = args.salida if args.salida.is_absolute() else RAIZ / args.salida
         ETIQUETAS.parent.mkdir(parents=True, exist_ok=True)
@@ -191,7 +202,7 @@ def main(argv: list[str] | None = None) -> int:
         previa = etiquetas.get(par["id"], {}).get("etiqueta")
         if previa and not args.marcadas and args.ver_propuesta:  # en --marcadas se decide a ciegas; la nota sale al discrepar
             consola.print(f"[dim]Etiqueta actual: {previa} ({etiquetas[par['id']].get('autor', 'mano')})[/]")
-        if args.ver_propuesta:
+        if args.ver_propuesta and par.get("propuesta"):
             consola.print(f"[dim]Propuesta: {par['propuesta']} · {par['motivo']}[/]")
         tecla = Prompt.ask("¿choca?", choices=["c", "n", "d", "s", "q"], show_choices=False)
         if tecla == "q":
@@ -200,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         etiqueta = TECLAS[tecla]
         # Con --salida (etiquetas humanas) no se enseña la propuesta ni después: a ciegas hasta el final.
-        if etiqueta != "dudosa" and etiqueta != par["propuesta"] and not args.salida:
+        if etiqueta != "dudosa" and par.get("propuesta") and etiqueta != par["propuesta"] and not args.salida:
             consola.print(Panel(f"La propuesta era [bold]{par['propuesta']}[/]: {par['motivo']}",
                                 border_style="yellow"))
             confirma = Prompt.ask("¿Te quedas con la tuya?", choices=["s", "c", "n", "d"], default="s",
@@ -208,11 +219,11 @@ def main(argv: list[str] | None = None) -> int:
             if confirma != "s":
                 etiqueta = TECLAS[confirma]
         nota = ""
-        if etiqueta != par["propuesta"]:  # discrepancia o dudosa: vale la pena saber por qué
+        if etiqueta != par.get("propuesta"):  # discrepancia, dudosa o sin propuesta: vale la pena saber por qué
             nota = Prompt.ask("Nota (Enter para ninguna)", default="", show_default=False)
         etiquetas[par["id"]] = {
             "etiqueta": etiqueta,
-            "propuesta": par["propuesta"],
+            "propuesta": par.get("propuesta"),
             "autor": "mano",
             "nota": nota,
             "fecha": datetime.now(timezone.utc).isoformat(timespec="seconds"),

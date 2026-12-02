@@ -1,0 +1,722 @@
+# De dónde sale cada pareja real y qué dijo el decisor. No lo mires antes de etiquetar.
+origen:
+  R001:
+    run: e1
+    decision: 67
+    decisor: haiku
+    p: 0.7
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: incierta
+  R002:
+    run: f2
+    decision: 100
+    decisor: sonnet
+    p: 0.05
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: no_choca
+  R003:
+    run: f3
+    decision: 16
+    decisor: sonnet
+    p: 0.75
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: choca
+  R004:
+    run: d2-sin-calibrar
+    decision: 46
+    decisor: jev
+    p: 0.07
+    umbral_bajo: 0.2
+    umbral_alto: 0.8
+    estrato: no_choca
+  R005:
+    run: e1
+    decision: 27
+    decisor: haiku
+    p: 0.95
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: choca
+  R006:
+    run: d1
+    decision: 22
+    decisor: jev
+    p: 0.23
+    umbral_bajo: 0.2
+    umbral_alto: 0.8
+    estrato: incierta
+  R007:
+    run: f1
+    decision: 62
+    decisor: sonnet
+    p: 0.9
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: choca
+  R008:
+    run: d2
+    decision: 43
+    decisor: jev
+    p: 0.81
+    umbral_bajo: 0.25
+    umbral_alto: 0.5
+    estrato: choca
+  R009:
+    run: f1
+    decision: 18
+    decisor: sonnet
+    p: 0.1
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: no_choca
+  R010:
+    run: e1
+    decision: 43
+    decisor: haiku
+    p: 0.85
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: incierta
+  R011:
+    run: d3
+    decision: 69
+    decisor: jev
+    p: 0.34
+    umbral_bajo: 0.25
+    umbral_alto: 0.5
+    estrato: incierta
+  R012:
+    run: e4
+    decision: 68
+    decisor: haiku
+    p: 0.0
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: no_choca
+  R013:
+    run: f1
+    decision: 53
+    decisor: sonnet
+    p: 0.6
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: choca
+  R014:
+    run: f2
+    decision: 13
+    decisor: sonnet
+    p: 0.75
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: choca
+  R015:
+    run: f3
+    decision: 57
+    decisor: sonnet
+    p: 0.05
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: no_choca
+  R016:
+    run: d3
+    decision: 24
+    decisor: jev
+    p: 0.91
+    umbral_bajo: 0.25
+    umbral_alto: 0.5
+    estrato: choca
+  R017:
+    run: e1
+    decision: 57
+    decisor: haiku
+    p: 0.85
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: incierta
+  R018:
+    run: e3
+    decision: 96
+    decisor: haiku
+    p: 0.15
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: no_choca
+  R019:
+    run: d2
+    decision: 9
+    decisor: jev
+    p: 0.88
+    umbral_bajo: 0.25
+    umbral_alto: 0.5
+    estrato: choca
+  R020:
+    run: e3
+    decision: 108
+    decisor: haiku
+    p: 0.9
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: choca
+  R021:
+    run: d0-espera-corta
+    decision: 35
+    decisor: jev
+    p: 0.27
+    umbral_bajo: 0.2
+    umbral_alto: 0.8
+    estrato: incierta
+  R022:
+    run: f3
+    decision: 51
+    decisor: sonnet
+    p: 0.05
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: no_choca
+  R023:
+    run: f1
+    decision: 50
+    decisor: sonnet
+    p: 0.0
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: no_choca
+  R024:
+    run: d3
+    decision: 63
+    decisor: jev
+    p: 0.11
+    umbral_bajo: 0.25
+    umbral_alto: 0.5
+    estrato: no_choca
+  R025:
+    run: d2-sin-calibrar
+    decision: 73
+    decisor: jev
+    p: 0.26
+    umbral_bajo: 0.2
+    umbral_alto: 0.8
+    estrato: incierta
+  R026:
+    run: d4
+    decision: 25
+    decisor: jev
+    p: 0.81
+    umbral_bajo: 0.25
+    umbral_alto: 0.5
+    estrato: choca
+  R027:
+    run: e1
+    decision: 57
+    decisor: haiku
+    p: 0.8
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: incierta
+  R028:
+    run: f1
+    decision: 18
+    decisor: sonnet
+    p: 0.6
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: choca
+  R029:
+    run: d1
+    decision: 20
+    decisor: jev
+    p: 0.7
+    umbral_bajo: 0.2
+    umbral_alto: 0.8
+    estrato: incierta
+  R030:
+    run: f3
+    decision: 22
+    decisor: sonnet
+    p: 0.2
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: no_choca
+  R031:
+    run: f1
+    decision: 25
+    decisor: sonnet
+    p: 0.0
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: no_choca
+  R032:
+    run: e2
+    decision: 43
+    decisor: haiku
+    p: 0.75
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: incierta
+  R033:
+    run: d3
+    decision: 69
+    decisor: jev
+    p: 0.62
+    umbral_bajo: 0.25
+    umbral_alto: 0.5
+    estrato: choca
+  R034:
+    run: f3
+    decision: 10
+    decisor: sonnet
+    p: 0.0
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: no_choca
+  R035:
+    run: e1
+    decision: 83
+    decisor: haiku
+    p: 0.0
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: no_choca
+  R036:
+    run: d4
+    decision: 11
+    decisor: jev
+    p: 0.4
+    umbral_bajo: 0.25
+    umbral_alto: 0.5
+    estrato: incierta
+  R037:
+    run: d3
+    decision: 51
+    decisor: jev
+    p: 0.11
+    umbral_bajo: 0.25
+    umbral_alto: 0.5
+    estrato: no_choca
+  R038:
+    run: f3
+    decision: 16
+    decisor: sonnet
+    p: 0.6
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: choca
+  R039:
+    run: e2
+    decision: 125
+    decisor: haiku
+    p: 0.0
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: no_choca
+  R040:
+    run: f2
+    decision: 16
+    decisor: sonnet
+    p: 0.9
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: choca
+  R041:
+    run: e2
+    decision: 66
+    decisor: haiku
+    p: 0.0
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: no_choca
+  R042:
+    run: d2
+    decision: 37
+    decisor: jev
+    p: 0.08
+    umbral_bajo: 0.25
+    umbral_alto: 0.5
+    estrato: no_choca
+  R043:
+    run: f3
+    decision: 81
+    decisor: sonnet
+    p: 0.05
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: no_choca
+  R044:
+    run: f3
+    decision: 27
+    decisor: sonnet
+    p: 0.0
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: no_choca
+  R045:
+    run: e1
+    decision: 93
+    decisor: haiku
+    p: 0.0
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: no_choca
+  R046:
+    run: e1
+    decision: 27
+    decisor: haiku
+    p: 0.9
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: choca
+  R047:
+    run: d3
+    decision: 27
+    decisor: jev
+    p: 0.81
+    umbral_bajo: 0.25
+    umbral_alto: 0.5
+    estrato: choca
+  R048:
+    run: d1
+    decision: 58
+    decisor: jev
+    p: 0.06
+    umbral_bajo: 0.2
+    umbral_alto: 0.8
+    estrato: no_choca
+  R049:
+    run: e5
+    decision: 40
+    decisor: haiku
+    p: 0.9
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: choca
+  R050:
+    run: e5
+    decision: 59
+    decisor: haiku
+    p: 0.7
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: incierta
+  R051:
+    run: d0-espera-corta
+    decision: 13
+    decisor: jev
+    p: 0.9
+    umbral_bajo: 0.2
+    umbral_alto: 0.8
+    estrato: choca
+  R052:
+    run: d4
+    decision: 68
+    decisor: jev
+    p: 0.14
+    umbral_bajo: 0.25
+    umbral_alto: 0.5
+    estrato: no_choca
+  R053:
+    run: f1
+    decision: 25
+    decisor: sonnet
+    p: 0.0
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: no_choca
+  R054:
+    run: e5
+    decision: 26
+    decisor: haiku
+    p: 0.95
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: choca
+  R055:
+    run: f2
+    decision: 46
+    decisor: sonnet
+    p: 0.8
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: choca
+  R056:
+    run: f1
+    decision: 71
+    decisor: sonnet
+    p: 0.55
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: incierta
+  R057:
+    run: e1
+    decision: 6
+    decisor: haiku
+    p: 0.65
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: incierta
+  R058:
+    run: d2-sin-calibrar
+    decision: 20
+    decisor: jev
+    p: 0.15
+    umbral_bajo: 0.2
+    umbral_alto: 0.8
+    estrato: no_choca
+  R059:
+    run: d0-espera-corta
+    decision: 15
+    decisor: jev
+    p: 0.56
+    umbral_bajo: 0.2
+    umbral_alto: 0.8
+    estrato: incierta
+  R060:
+    run: d2-sin-calibrar
+    decision: 58
+    decisor: jev
+    p: 0.52
+    umbral_bajo: 0.2
+    umbral_alto: 0.8
+    estrato: incierta
+  R061:
+    run: f3
+    decision: 13
+    decisor: sonnet
+    p: 0.0
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: no_choca
+  R062:
+    run: f2
+    decision: 22
+    decisor: sonnet
+    p: 0.0
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: no_choca
+  R063:
+    run: e3
+    decision: 58
+    decisor: haiku
+    p: 0.75
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: incierta
+  R064:
+    run: e3
+    decision: 114
+    decisor: haiku
+    p: 0.95
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: choca
+  R065:
+    run: e3
+    decision: 24
+    decisor: haiku
+    p: 0.0
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: no_choca
+  R066:
+    run: d3
+    decision: 73
+    decisor: jev
+    p: 0.26
+    umbral_bajo: 0.25
+    umbral_alto: 0.5
+    estrato: incierta
+  R067:
+    run: f1
+    decision: 47
+    decisor: sonnet
+    p: 0.8
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: choca
+  R068:
+    run: f3
+    decision: 50
+    decisor: sonnet
+    p: 1.0
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: choca
+  R069:
+    run: e1
+    decision: 118
+    decisor: haiku
+    p: 0.0
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: no_choca
+  R070:
+    run: e3
+    decision: 9
+    decisor: haiku
+    p: 0.7
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: incierta
+  R071:
+    run: f2
+    decision: 46
+    decisor: sonnet
+    p: 0.05
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: no_choca
+  R072:
+    run: f1
+    decision: 42
+    decisor: sonnet
+    p: 0.1
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: no_choca
+  R073:
+    run: d2
+    decision: 37
+    decisor: jev
+    p: 0.81
+    umbral_bajo: 0.25
+    umbral_alto: 0.5
+    estrato: choca
+  R074:
+    run: e3
+    decision: 26
+    decisor: haiku
+    p: 0.85
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: incierta
+  R075:
+    run: e5
+    decision: 42
+    decisor: haiku
+    p: 0.85
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: incierta
+  R076:
+    run: e5
+    decision: 69
+    decisor: haiku
+    p: 1.0
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: choca
+  R077:
+    run: d1
+    decision: 109
+    decisor: jev
+    p: 0.23
+    umbral_bajo: 0.2
+    umbral_alto: 0.8
+    estrato: incierta
+  R078:
+    run: d2
+    decision: 68
+    decisor: jev
+    p: 0.13
+    umbral_bajo: 0.25
+    umbral_alto: 0.5
+    estrato: no_choca
+  R079:
+    run: f1
+    decision: 28
+    decisor: sonnet
+    p: 0.0
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: no_choca
+  R080:
+    run: d4
+    decision: 73
+    decisor: jev
+    p: 0.52
+    umbral_bajo: 0.25
+    umbral_alto: 0.5
+    estrato: choca
+  R081:
+    run: d0-espera-corta
+    decision: 13
+    decisor: jev
+    p: 0.45
+    umbral_bajo: 0.2
+    umbral_alto: 0.8
+    estrato: incierta
+  R082:
+    run: e5
+    decision: 36
+    decisor: haiku
+    p: 0.95
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: choca
+  R083:
+    run: f3
+    decision: 13
+    decisor: sonnet
+    p: 1.0
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: choca
+  R084:
+    run: e5
+    decision: 47
+    decisor: haiku
+    p: 0.0
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: no_choca
+  R085:
+    run: d2
+    decision: 43
+    decisor: jev
+    p: 0.33
+    umbral_bajo: 0.25
+    umbral_alto: 0.5
+    estrato: incierta
+  R086:
+    run: e1
+    decision: 67
+    decisor: haiku
+    p: 0.95
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: choca
+  R087:
+    run: f1
+    decision: 32
+    decisor: sonnet
+    p: 0.05
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: no_choca
+  R088:
+    run: d0-espera-corta
+    decision: 36
+    decisor: jev
+    p: 0.1
+    umbral_bajo: 0.2
+    umbral_alto: 0.8
+    estrato: no_choca
+  R089:
+    run: f1
+    decision: 62
+    decisor: sonnet
+    p: 0.0
+    umbral_bajo: 0.55
+    umbral_alto: 0.55
+    estrato: no_choca
+  R090:
+    run: e3
+    decision: 58
+    decisor: haiku
+    p: 0.85
+    umbral_bajo: 0.4
+    umbral_alto: 0.85
+    estrato: incierta
