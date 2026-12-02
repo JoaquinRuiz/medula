@@ -22,6 +22,14 @@ def _permitir(avisos: list[str]) -> dict:
     return {"hookSpecificOutput": salida}
 
 
+RECORDATORIO_GIT = (
+    "Médula: estás en un árbol de trabajo compartido con otros agentes. Antes de confirmar, compara "
+    "`git diff --cached --numstat` con lo que crees haber cambiado (que no se cuele trabajo a medias de otro), "
+    "y ejecuta `git branch --show-current` en la misma llamada que el commit o el merge, para no actuar sobre "
+    "una rama que otro haya cambiado."
+)
+
+
 def _denegar(motivo: str, avisos: list[str]) -> dict:
     texto = motivo + ("\n\n" + "\n\n".join(avisos) if avisos else "")
     return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
@@ -90,6 +98,8 @@ class Nucleo:
             self._registrar("acquire", agente, accion, decisor="regla", veredicto="conceder", p_choca=0.0,
                             latencia_ms=0.0, coste_usd=0.0, pregunta="sin otros agentes activos")
             return "conceder", None, ""
+        if accion.git_repo:
+            return self._regla_git(agente, accion, otros)
         est = intencion.estado(agente, self._resumen_tarea(agente), accion, otros)
         ids = [o["agente"] for o in otros]
         veredictos, lotes = {}, []
@@ -162,6 +172,26 @@ class Nucleo:
             x = s.esperar_a or x
         return "esperar", x, self._motivo_espera(accion, x, None, "camino lento (" + (s.pasos[-1]["decisor"] if s.pasos else "") + ")", s.motivo)
 
+    def _regla_git(self, agente: str, accion: Accion, otros: list[dict]) -> tuple[str, str | None, str]:
+        """git sobre todo el repo (issue #13): choca por regla con cualquier otro agente activo que tenga locks de
+        fichero, sin preguntar al decisor, que no sabe nada del índice ni de la rama activa."""
+        con_cambios = [o["agente"] for o in otros if any(r != "repo" for r in o["tiene"])]
+        git = "git " + " / ".join(accion.git_repo)
+        pregunta = f"{git} sobre el repo"
+        if not con_cambios:
+            self._registrar("acquire", agente, accion, decisor="regla", veredicto="conceder", p_choca=0.0,
+                            latencia_ms=0.0, coste_usd=0.0, pregunta=pregunta)
+            return "conceder", None, ""
+        x = min(con_cambios, key=lambda a: (self._prioridad(a), a))
+        self._registrar("acquire", agente, accion, decisor="regla", veredicto="esperar", p_choca=1.0,
+                        latencia_ms=0.0, coste_usd=0.0, pregunta=pregunta)
+        detalle = (f"`{git}` actúa sobre todo el árbol de trabajo o el índice, y el trabajo sin "
+                   f"confirmar de {', '.join(con_cambios)} está en ese mismo árbol")
+        return "esperar", x, self._motivo_espera(accion, x, None, "regla de git", detalle)
+
+    def _avisos_al_conceder(self, accion: Accion, avisos: list[str]) -> list[str]:
+        return avisos + [RECORDATORIO_GIT] if set(accion.git_repo) & intencion.GIT_CON_RECORDATORIO else avisos
+
     def _motivo_espera(self, accion: Accion, x: str, p: float | None, decisor: str, detalle: str | None) -> str:
         otro = self.db.agente(x) or {}
         recursos = sorted({lk["recurso"] for lk in self.db.locks(x)})
@@ -204,7 +234,7 @@ class Nucleo:
                 if id_cola:
                     self.db.cerrar_cola(id_cola, "concedido")
                 self._despertar()
-                return _permitir(avisos)
+                return _permitir(self._avisos_al_conceder(accion, avisos))
             if veredicto == "reescribir":
                 if id_cola:
                     self.db.cerrar_cola(id_cola, "denegado")
@@ -225,7 +255,7 @@ class Nucleo:
                 if id_cola:
                     self.db.cerrar_cola(id_cola, "concedido")
                 self._despertar()
-                return _permitir(avisos)
+                return _permitir(self._avisos_al_conceder(accion, avisos))
             if id_cola is None:
                 id_cola = self.db.encolar(agente, accion.recurso, accion.para_estado(), esperar_a, self._prioridad(agente))
             else:

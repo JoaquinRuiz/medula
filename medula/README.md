@@ -15,6 +15,8 @@ The full design is in [SPEC.md](SPEC.md) (in Spanish).
 | `sonnet` | Claude Sonnet via OpenRouter, structured output, low effort | locks |
 | `locks` | classic per-file lock, no model | — |
 
+Two rules come before any decider: read-only Bash (a whitelist) is always granted, and git commands that act on the whole working tree or the index (`add`, `commit`, `checkout`, `stash`, `merge`…) wait for every other active agent holding file locks, whatever the decider says.
+
 Decision rule, with `p` the highest collision probability over the other agents:
 - `p < 0.2`: grant.
 - `p > 0.8` with remedy "wait": wait for that agent to finish.

@@ -96,3 +96,21 @@ def test_simbolos_compartidos():
             "intencion": "Edit app/auth.py: - def login(u, p)\n+ def login(u, p, otp)"}
     assert "login" in simbolos.compartidos(accion, otro)
     assert simbolos.compartidos({"objetivo": "README.md", "cambio": "Documentar la instalación"}, otro) == set()
+
+
+@pytest.mark.parametrize("cmd,subs", [
+    ("git stash && uv run pytest -q; git stash pop", ("stash",)), ("cd app && git commit -m x", ("commit",)),
+    ("git -C /repo add .", ("add",)), ("git checkout -- .", ("checkout",)), ("git switch -c nueva", ("switch",)),
+    ("git fetch && git merge origin/main", ("merge",)), ("git restore app/db.py", ("restore",)),
+    ("git clean -fd", ("clean",)), ("git reset --hard", ("reset",)), ("git rm app/x.py", ("rm",)),
+    ("git mv a b", ("mv",)), ("git pull --rebase", ("pull",)),
+    ("git add app/x.py && git commit -m y", ("add", "commit")), ("git status", ()), ("git stash list", ()),
+    ("git stash show -p", ()), ("git branch -D x", ()), ("git log --oneline", ()), ("ls", ()), ('echo "git commit"', ()),
+])
+def test_git_sobre_repo(cmd, subs):
+    assert intencion.git_sobre_repo(cmd) == subs
+
+
+def test_git_stash_list_y_show_son_lectura():
+    assert solo_lectura("git stash list") and solo_lectura("git stash show -p")
+    assert not solo_lectura("git stash") and not solo_lectura("git stash pop")
