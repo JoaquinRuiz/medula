@@ -46,7 +46,7 @@ medula/
     plan.py            # grafo de tareas y prioridad de la cola
     htop.py            # interfaz de terminal que lee el SQLite
     config.py
-  hook/medula-hook.sh  # el hook de Claude Code: un curl al servidor
+  src/medula/medula-hook.sh  # el hook de Claude Code: un curl al servidor (va dentro del paquete)
   tests/
 ```
 

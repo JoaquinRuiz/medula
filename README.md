@@ -52,6 +52,30 @@ What the first matrix of runs says:
   $0.00006, yet 61 % of its decisions on real write requests fall in the "not sure" band and go to
   the slow path (Sonnet, then Opus). That is the biggest open problem, and where you can help.
 
+## Use it in your own repository
+
+Médula works with any repository where you run several Claude Code sessions at once. Install the CLI with
+[uv](https://docs.astral.sh/uv/), then, from the repository's root:
+
+```sh
+uv tool install "git+https://github.com/JoaquinRuiz/medula#subdirectory=medula"
+
+medula init      # installs the hook in .medula/ and registers it in .claude/settings.json
+medula servir    # starts the kernel; keep it running while the agents work
+medula htop      # optional: watch agents, locks and decisions live
+```
+
+Then open your Claude Code sessions in that repository as usual. Each session is an agent; there's nothing
+else to configure.
+
+- **Without an API key**, Médula uses per-file locks: no model, no cost. Add `OPENROUTER_API_KEY` to the
+  environment of `medula servir` to use Jev as the fast decider, with Sonnet and Opus on the slow path.
+- **Task descriptions are optional but help the decider:** start a session with
+  `MEDULA_TAREA="Add a second factor to login" claude`.
+- **While `medula servir` isn't running, the hook blocks the agents' writes.** That's on purpose: an agent
+  must never write uncoordinated. `medula init --quitar` uninstalls it and keeps anything else in your
+  `.claude/settings.json`.
+
 ## Try it in two minutes (no API key)
 
 Everything below runs offline and costs nothing: the tests mock the model provider.

@@ -153,7 +153,7 @@ curl -sf "$MEDULA_URL/estado" >/dev/null || die "Médula no arranca; mira $LOGS/
 log "Médula en $MEDULA_URL · htop: uv run --project $MEDULA_ROOT/medula medula htop --db $RUN/medula.db"
 
 # Hooks en la configuración limpia de los agentes (no en el repo de trabajo).
-cp "$MEDULA_ROOT/medula/hook/medula-hook.sh" "$RUN/medula-hook.sh"
+cp "$MEDULA_ROOT/medula/src/medula/medula-hook.sh" "$RUN/medula-hook.sh"
 cat > "$AGENT_CONFIG_DIR/settings.json" <<JSON
 {"hooks": {
   "PreToolUse":  [{"matcher": "Edit|Write|Bash", "hooks": [{"type": "command", "command": "$RUN/medula-hook.sh pre", "timeout": $(( ${ESPERA_MAX%.*} + 120 ))}]}],
