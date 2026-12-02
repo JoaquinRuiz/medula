@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/producthunt/thumbnail.png" alt="Médula" width="120">
+
 # Médula
 
 **Several coding agents, one repository, at the same time. Who should wait for whom, and when?**
