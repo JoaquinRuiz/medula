@@ -25,6 +25,30 @@ def test_escritura(cmd):
     assert not solo_lectura(cmd)
 
 
+# Issue #12: escrituras que la lista blanca dejaba pasar como lecturas.
+@pytest.mark.parametrize("cmd", [
+    "git branch -D vieja", "git branch -d vieja", "git branch -f main HEAD~1", "git branch -m nueva",
+    "git branch -M vieja nueva", "git branch nueva-rama", "git branch -c copia", "git branch --set-upstream-to=origin/main",
+    "git branch -v nueva", "uv run python -c 'open(\"x\", \"w\").write(\"y\")'", "uv run python -c 'import app'",
+    "sort -o salida.txt datos.txt", "sort -nosalida.txt datos.txt", "sort --output=salida.txt datos.txt",
+    "tree -o arbol.txt", "git diff --output=parche.diff", "git log -p --output=log.txt", "uniq entrada.txt salida.txt",
+    "git -C /tmp/repo branch -D vieja", "git -c user.name=x commit -m y",
+])
+def test_escrituras_que_pasaban_por_lectura(cmd):
+    assert not solo_lectura(cmd)
+
+
+@pytest.mark.parametrize("cmd", [
+    "git branch", "git branch --show-current", "git branch --list", "git branch --list 'feat*'", "git branch -a",
+    "git branch -r", "git branch -vv", "git branch --all -v", "git branch --contains HEAD~1 -a",
+    "git -C /tmp/repo status", "git -C /tmp/repo status --porcelain", "git -c core.pager=cat log --oneline -3",
+    "git --no-pager diff", "sort datos.txt", "sort -n datos.txt | uniq -c", "uniq -c datos.txt", "tree app",
+    "git diff --stat", "uv run pytest -q", "uv run python -m pytest tests",
+])
+def test_lecturas_que_siguen_siendolo(cmd):
+    assert solo_lectura(cmd)
+
+
 def test_accion_edit(tmp_path):
     a = accion_de("Edit", {"file_path": str(tmp_path / "app/auth.py"), "old_string": "def login(u, p)",
                            "new_string": "def login(u, p, otp)"}, tmp_path)

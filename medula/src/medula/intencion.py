@@ -58,12 +58,52 @@ def criterios_tarea(tareas_dir: Path | None, tarea: str | None) -> str:
 _LECTURA = {"ls", "cat", "head", "tail", "grep", "rg", "wc", "pwd", "echo", "which", "tree", "file", "stat", "cd",
             "true", "sleep", "diff", "less", "sort", "uniq", "cut", "jq"}
 _GIT_LECTURA = {"status", "diff", "log", "show", "branch", "rev-parse", "ls-files", "blame"}
+# Opciones globales de git que llevan valor: `git -C <ruta> status` no es el subcomando «<ruta>».
+_GIT_GLOBALES_CON_VALOR = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path"}
+# git branch: estas opciones cambian ramas; el resto de usos sin nombres de rama solo listan.
+_GIT_BRANCH_ESCRIBE = {"-d", "-D", "--delete", "-m", "-M", "--move", "-c", "-C", "--copy", "-f", "--force",
+                       "-u", "--set-upstream-to", "--unset-upstream", "--edit-description", "-t", "--track"}
+_GIT_BRANCH_LISTA = {"--list", "-l", "-a", "--all", "-r", "--remotes"}  # con estas, los nombres son patrones
+
+
+def _git_lectura(args: list[str]) -> bool:
+    i, sub = 0, ""
+    while i < len(args):
+        t = args[i]
+        if t in _GIT_GLOBALES_CON_VALOR:
+            i += 2
+            continue
+        if t.startswith("-"):
+            i += 1
+            continue
+        sub = t
+        break
+    resto = args[i + 1:]
+    if sub not in _GIT_LECTURA:
+        return False
+    if any(t == "--output" or t.startswith("--output=") for t in resto):  # git diff/log/show --output=f escribe
+        return False
+    if sub == "branch":
+        opciones = {t.split("=")[0] for t in resto if t.startswith("-")}
+        nombres = [t for t in resto if not t.startswith("-")]
+        if opciones & _GIT_BRANCH_ESCRIBE:
+            return False
+        # `git branch nueva` crea una rama; con --list, -a o -r los nombres solo son patrones de listado.
+        return not nombres or bool(opciones & _GIT_BRANCH_LISTA)
+    return True
 
 
 def _segmento_lectura(tokens: list[str]) -> bool:
     if not tokens:
         return True
     cmd, resto = tokens[0], tokens[1:]
+    if cmd == "sort" and any(t.startswith("--output") or (t[:1] == "-" and t[1:2] != "-" and "o" in t[1:])
+                             for t in resto):
+        return False  # sort -o escribe el fichero de salida (también agrupada: -no salida); -o es su única opción con «o»
+    if cmd == "tree" and "-o" in resto:
+        return False  # tree -o escribe el fichero de salida
+    if cmd == "uniq" and len([t for t in resto if not t.startswith("-")]) >= 2:
+        return False  # uniq entrada salida escribe en salida
     if cmd in _LECTURA:
         return True
     if cmd == "find":
@@ -83,15 +123,15 @@ def _segmento_lectura(tokens: list[str]) -> bool:
     if cmd == "sed":
         return "-i" not in resto and not any(t.startswith("-i") for t in resto)
     if cmd == "git":
-        sub = next((t for t in resto if not t.startswith("-")), "")
-        return sub in _GIT_LECTURA
+        return _git_lectura(resto)
     if cmd in ("pytest",):
         return True
     if cmd == "python" and resto[:2] == ["-m", "pytest"]:
         return True
     if cmd == "uv" and resto[:1] == ["run"]:
         sub = [t for t in resto[1:] if not t.startswith("--")]
-        if sub[:1] == ["pytest"] or sub[:3] == ["python", "-m", "pytest"] or sub[:2] == ["python", "-c"]:
+        # `uv run python -c` no: ejecuta código arbitrario, que puede escribir (p. ej. db.init_db()).
+        if sub[:1] == ["pytest"] or sub[:3] == ["python", "-m", "pytest"]:
             return True
     return False
 
