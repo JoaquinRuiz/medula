@@ -33,6 +33,12 @@ what the other agents are doing.
 
 <sub>▶ <a href="https://www.youtube.com/watch?v=xAFRuBxfapM"><b>Watch the video</b></a> (in Spanish): how Médula was built and what the runs showed</sub>
 
+<br><br>
+
+<img src="docs/demo.gif" alt="Replay of run d2: T2 wants to write /export with login(username, password); Jev is unsure, Sonnet makes T2 wait for T1's OTP change; T2 then writes it with the OTP. Médula 37/0 tests, git merge 31/6." width="800">
+
+<sub>A replay of the recorded run d2, generated from its <code>medula.db</code> by <code>bench/gif_demo.py</code></sub>
+
 </div>
 
 ---
