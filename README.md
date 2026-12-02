@@ -74,24 +74,21 @@ These come straight out of the published runs. Each one is concrete, has data be
 place in the code to start from. Comment on its issue to claim it or to discuss an approach
 ([all open issues](https://github.com/JoaquinRuiz/medula/issues/?q=is%3Aopen+label%3A%22help+wanted%22), [good first issues](https://github.com/JoaquinRuiz/medula/issues/?q=is%3Aopen+label%3A%22good+first+issue%22)).
 
-1. **Calibration pairs that look like real runs** ([#2](https://github.com/JoaquinRuiz/medula/issues/2)) · *no code or light code, highest value.* In calibration, 13 % of
-   Jev's decisions were unsure; in real runs, 61 %. Real states have several agents and long
-   intentions; the calibration pairs have one of each. New pairs in `calibration/candidatas.yaml`,
-   or a script that extracts them from the `medula.db` of past runs, would close that gap.
-2. **Signature changes on the fast path** ([#3](https://github.com/JoaquinRuiz/medula/issues/3)) · *code.* Jev ranks the real T1–T2 conflict (`login()` gaining a
+1. **Signature changes on the fast path** ([#3](https://github.com/JoaquinRuiz/medula/issues/3)) · *code, highest value.* Jev ranks the real T1–T2 conflict (`login()` gaining a
    required parameter) below a false one, and it's the slow path that catches it. Two ideas were measured and rejected
    (`bench/e04b_firma.py`: a shared-symbol rule and a directional question); better ones are welcome.
    Start at `medula/src/medula/intencion.py` (how the intent is built) and `decisores/jev.py`.
-3. **A new decider** ([#4](https://github.com/JoaquinRuiz/medula/issues/4)) · *code.* Any model or rule that answers "does this collide?" with a
+2. **A new decider** ([#4](https://github.com/JoaquinRuiz/medula/issues/4)) · *code.* Any model or rule that answers "does this collide?" with a
    probability fits the same interface (`medula/src/medula/decisores/`): a local model, another
-   provider, a static analyser. Measure it on the calibration set and it can run the whole matrix.
-4. **More scenarios** ([#6](https://github.com/JoaquinRuiz/medula/issues/6)) · *no code, mostly tests.* The six tasks cover a changed signature and a
+   provider, a static analyser. Measure it on both calibration sets, synthetic and real, and it can run the whole matrix.
+3. **More scenarios** ([#6](https://github.com/JoaquinRuiz/medula/issues/6)) · *no code, mostly tests.* The six tasks cover a changed signature and a
    renamed field. A changed behaviour with the same signature, a schema migration, a dependency
    bump: each one needs a task, acceptance tests and a line in `ground_truth.yaml`.
 
 Already solved: human labels for the calibration set ([#1](https://github.com/JoaquinRuiz/medula/issues/1);
 more blind labellers are still welcome, see [`CONTRIBUTING.md`](./CONTRIBUTING.md#labelling-the-calibration-set-no-code))
-a robust slow path ([#5](https://github.com/JoaquinRuiz/medula/issues/5)) and more runs of modes E and F
+a robust slow path ([#5](https://github.com/JoaquinRuiz/medula/issues/5)), calibration pairs from real runs
+([#2](https://github.com/JoaquinRuiz/medula/issues/2)) and more runs of modes E and F
 ([#7](https://github.com/JoaquinRuiz/medula/issues/7); more runs are always welcome, see
 [`CONTRIBUTING.md`](./CONTRIBUTING.md#contributing-runs)).
 
@@ -101,7 +98,7 @@ a robust slow path ([#5](https://github.com/JoaquinRuiz/medula/issues/5)) and mo
 |---|---|---|
 | 🟢 No code | Add your own blind labels (more labellers welcome) | `calibration/etiquetas_humanas/` |
 | 🟢 No code | Argue a label you disagree with, in an issue | `calibration/etiquetas.yaml`, `ground_truth.yaml` |
-| 🟢 No code | Propose new calibration pairs | `calibration/candidatas.yaml` |
+| 🟢 No code | Label the real-run pairs too (more labellers welcome) | `calibration/reales/` |
 | 🟡 No code | Add a scenario: task, acceptance tests, ground truth | `tasks/`, `acceptance/`, `ground_truth.yaml` |
 | 🔴 Code | Extract calibration pairs from real runs | `results/runs/*/medula.db` → `calibration/` |
 | 🔴 Code | A new decider, or a better intent for signature changes | `medula/src/medula/decisores/`, `intencion.py` |
@@ -235,6 +232,29 @@ ranks cases very well but its probabilities are compressed towards the middle (c
 rule: maximum fast-path coverage with ≥ 95 % accuracy, no more missed conflicts than with 0.2/0.8,
 and at most one extra false alarm.
 
+### Calibration on real runs
+
+The 100 calibration pairs are short and have a single other agent; the states the kernel sees in a run are
+not. A second set (`calibration/reales/`) takes 90 pairs from the published runs, 30 per decider: one
+decision, one other agent, with the task, the action and the intent exactly as the decider received them. The
+sample is stratified by what the decider said, and whole runs are kept apart for validation.
+
+They were labelled by one person: first nine criteria for what "collides" means in these states, then every
+pair reviewed with the label those criteria give; the nine pairs the criteria don't settle were decided from
+scratch (`calibration/etiquetas_humanas/reales/`). The measurement needs no credit, because each decider's
+probability is already stored in the runs (`uv run --project medula python bench/medir_reales.py`).
+
+| Decider | Accuracy at p > 0.5, real pairs | Synthetic pairs |
+|---|---|---|
+| Jev | 80 % | 92.5 % |
+| Haiku | 47 % | 91.5 % |
+| Sonnet | 83 % | 98.5 % |
+
+All three deciders are clearly worse on real states, which is what the synthetic set hid. Haiku's drop comes
+mostly from false alarms on unrelated tasks (T1 editing `auth.py` while T4 hasn't written anything yet); Jev's
+and Sonnet's errors concentrate on T2→T3, where the `fecha` rename doesn't affect the export. With 30 pairs per
+decider these are estimates with wide margins, and the 33 validation pairs are too few to refit the thresholds.
+
 ### Caveats
 
 - **Unreliable times: a1, b2, b3.** These runs overlapped in time with another run, so they count for
@@ -248,6 +268,8 @@ and at most one extra false alarm.
 - **Thresholds fitted on the same pairs they are measured on.** There is no separate validation set.
   In real runs, 61 % of Jev's decisions on write requests fell in the uncertain band and went to the
   slow path, versus 13 % of the calibration pairs.
+- **Real-run labels.** One labeller, not blind: each label was decided with the label from the labeller's own
+  criteria in view (`propuesta` next to each `etiqueta`).
 - **Origin of the calibration pairs and labels.** The 100 pairs and their labels were written by
   Claude, a model of the same family as Haiku and Sonnet (`calibration/README.md`,
   `calibration/etiquetas.yaml`). One person then labelled all 100 blind, without AI and without seeing
