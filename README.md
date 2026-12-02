@@ -25,6 +25,14 @@ what the other agents are doing.
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#help-wanted-the-open-problems)
 [![Raw evidence](https://img.shields.io/badge/runs-raw%20evidence%20published-informational)](./results/)
 
+<br>
+
+<a href="https://www.youtube.com/watch?v=xAFRuBxfapM">
+  <img src="https://img.youtube.com/vi/xAFRuBxfapM/maxresdefault.jpg" alt="Watch the video: Así construí un kernel para que mis agentes de IA no se pisen" width="640">
+</a>
+
+<sub>▶ <a href="https://www.youtube.com/watch?v=xAFRuBxfapM"><b>Watch the video</b></a> (in Spanish): how Médula was built and what the runs showed</sub>
+
 </div>
 
 ---
