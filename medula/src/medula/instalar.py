@@ -66,7 +66,7 @@ def instalar(raiz: Path, puerto: int = 8787, espera_max: float = 60.0) -> list[s
     with resources.as_file(resources.files("medula") / HOOK) as origen:
         shutil.copyfile(origen, destino)
     destino.chmod(destino.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
-    hecho.append(f"hook en {CARPETA}/{HOOK}")
+    hecho.append(f"hook in {CARPETA}/{HOOK}")
 
     f = raiz / ".claude" / "settings.json"
     ajustes = _sin_medula(_leer(f))
@@ -80,13 +80,13 @@ def instalar(raiz: Path, puerto: int = 8787, espera_max: float = 60.0) -> list[s
         grupo = {"matcher": matcher, "hooks": [h]} if matcher else {"hooks": [h]}
         hooks.setdefault(evento, []).append(grupo)
     _escribir(f, ajustes)
-    hecho.append("hooks y entorno en .claude/settings.json")
+    hecho.append("hooks and environment in .claude/settings.json")
 
     gi = raiz / ".gitignore"
     lineas = gi.read_text(encoding="utf-8").splitlines() if gi.exists() else []
     if f"{CARPETA}/" not in lineas and CARPETA not in lineas:
         gi.write_text("\n".join(lineas + [f"{CARPETA}/"]) + "\n", encoding="utf-8")
-        hecho.append(f"{CARPETA}/ en .gitignore")
+        hecho.append(f"{CARPETA}/ in .gitignore")
     return hecho
 
 
@@ -100,11 +100,11 @@ def quitar(raiz: Path) -> list[str]:
             _escribir(f, ajustes)
         else:
             f.unlink()
-        hecho.append("entradas de Médula quitadas de .claude/settings.json")
+        hecho.append("Médula entries removed from .claude/settings.json")
     hook = raiz / CARPETA / HOOK
     if hook.exists():
         hook.unlink()
-        hecho.append(f"{CARPETA}/{HOOK} borrado (la base de datos, si la hay, se queda en {CARPETA}/)")
+        hecho.append(f"{CARPETA}/{HOOK} deleted (the database, if any, stays in {CARPETA}/)")
     for carpeta in (raiz / ".claude", raiz / CARPETA):  # vacías, ya no pintan nada
         if carpeta.is_dir() and not any(carpeta.iterdir()):
             carpeta.rmdir()
