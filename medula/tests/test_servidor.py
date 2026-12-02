@@ -330,3 +330,48 @@ def test_camino_lento_rechaza_lo_que_el_modelo_declara_que_incumple(nucleo, fake
     n = nucleo()
     assert permitido(n.acquire("A2", "T2", hook("Write", **EXPORT)))
     assert any(d["veredicto"] == "rechazada:conceder" for d in n.db.decisiones())
+
+
+# Issue #13: git sobre todo el repo choca por regla con quien tenga locks de fichero, sin preguntar al decisor.
+@pytest.mark.parametrize("decisor", ["jev", "haiku", "sonnet", "locks"])
+def test_git_sobre_repo_espera_a_quien_tiene_locks_sin_decisor(nucleo, fake, decisor):
+    fake.jev = jev_fijo({})  # el decisor concedería todo (p = 0,05)
+    n = nucleo(espera_max=5, decisor=decisor)
+    n.db.anadir_lock("A1", "app/auth.py", {})  # A1 tiene cambios sin confirmar en app/auth.py
+    llamadas = len(fake.llamadas)
+    resultado = {}
+    hilo = threading.Thread(target=lambda: resultado.setdefault(
+        "r", n.acquire("A2", "T2", hook("Bash", command="git stash && uv run pytest -q; git stash pop"))))
+    hilo.start()
+    time.sleep(0.4)
+    assert n.db.agente("A2")["estado"] == "esperando" and n.db.agente("A2")["espera_a"] == "A1"
+    assert len(fake.llamadas) == llamadas  # ni Jev ni el camino lento
+    n.release("A1")
+    hilo.join(timeout=3)
+    assert permitido(resultado["r"])
+    reglas = [d for d in n.db.decisiones() if d["pregunta"] == "git stash sobre el repo"]
+    assert [(d["decisor"], d["veredicto"]) for d in reglas] == [("regla", "esperar")]  # luego, ya sin otros activos
+
+
+def test_git_sobre_repo_sin_locks_ajenos_se_concede_con_recordatorio(nucleo, fake):
+    n = nucleo()  # A1 está activo pero no ha escrito nada
+    r = n.acquire("A2", "T2", hook("Bash", command="git add app/routes_export.py && git commit -m export"))
+    assert permitido(r) and fake.llamadas == []
+    contexto = r["hookSpecificOutput"]["additionalContext"]
+    assert "git diff --cached --numstat" in contexto and "git branch --show-current" in contexto
+
+
+def test_git_sobre_repo_no_cuenta_el_lock_transitorio_de_un_bash(nucleo, fake):
+    """El lock «repo» de un Bash en curso no son cambios sin confirmar: no basta para esperar."""
+    n = nucleo()
+    n.db.anadir_lock("A1", "repo", {}, transitorio=True)
+    assert permitido(n.acquire("A2", "T2", hook("Bash", command="git stash")))
+    assert fake.llamadas == []
+
+
+def test_sin_recordatorio_para_stash_ni_para_lecturas(nucleo, fake):
+    n = nucleo()
+    r = n.acquire("A2", "T2", hook("Bash", command="git stash"))
+    assert permitido(r) and "additionalContext" not in r["hookSpecificOutput"]
+    r = n.acquire("A2", "T2", hook("Bash", command="git stash list"))
+    assert permitido(r) and fake.llamadas == []

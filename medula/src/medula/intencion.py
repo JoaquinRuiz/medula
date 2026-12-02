@@ -66,8 +66,9 @@ _GIT_BRANCH_ESCRIBE = {"-d", "-D", "--delete", "-m", "-M", "--move", "-c", "-C",
 _GIT_BRANCH_LISTA = {"--list", "-l", "-a", "--all", "-r", "--remotes"}  # con estas, los nombres son patrones
 
 
-def _git_lectura(args: list[str]) -> bool:
-    i, sub = 0, ""
+def _subcomando_git(args: list[str]) -> tuple[str, list[str]]:
+    """(subcomando, argumentos que le siguen), saltando las opciones globales de git."""
+    i = 0
     while i < len(args):
         t = args[i]
         if t in _GIT_GLOBALES_CON_VALOR:
@@ -76,9 +77,14 @@ def _git_lectura(args: list[str]) -> bool:
         if t.startswith("-"):
             i += 1
             continue
-        sub = t
-        break
-    resto = args[i + 1:]
+        return t, args[i + 1:]
+    return "", []
+
+
+def _git_lectura(args: list[str]) -> bool:
+    sub, resto = _subcomando_git(args)
+    if sub == "stash" and resto[:1] and resto[0] in ("list", "show"):
+        return not any(t == "--output" or t.startswith("--output=") for t in resto)
     if sub not in _GIT_LECTURA:
         return False
     if any(t == "--output" or t.startswith("--output=") for t in resto):  # git diff/log/show --output=f escribe
@@ -136,6 +142,49 @@ def _segmento_lectura(tokens: list[str]) -> bool:
     return False
 
 
+# --- git sobre todo el repositorio -------------------------------------------------
+
+# Subcomandos que actúan sobre todo el árbol de trabajo o el índice: en un checkout compartido afectan al trabajo
+# sin confirmar de todos los agentes, no solo al de quien los lanza (issue #13).
+GIT_SOBRE_REPO = {"add", "commit", "checkout", "switch", "restore", "merge", "rebase", "reset", "stash", "pull",
+                  "cherry-pick", "clean", "rm", "mv"}
+GIT_CON_RECORDATORIO = {"commit", "merge", "pull", "rebase", "cherry-pick"}
+
+
+def _tokens(comando: str) -> list[str] | None:
+    try:
+        lexer = shlex.shlex(comando, posix=True, punctuation_chars=";&|")
+        lexer.whitespace_split = True
+        return list(lexer)
+    except ValueError:
+        return None
+
+
+def git_sobre_repo(comando: str) -> tuple[str, ...]:
+    """Los subcomandos de git del comando que actúan sobre todo el repositorio (GIT_SOBRE_REPO), en orden."""
+    tokens = _tokens(comando)
+    if tokens is None:  # no se puede trocear: mejor tratarlo como git sobre el repo si lo parece
+        patron = r"\bgit\b[^;&|]*?\b(" + "|".join(sorted(GIT_SOBRE_REPO, key=len, reverse=True)) + r")\b"
+        return tuple(dict.fromkeys(re.findall(patron, comando)))
+    segmentos, actual = [], []
+    for t in tokens:
+        if t in (";", "&&", "||", "|", "&"):
+            segmentos.append(actual)
+            actual = []
+        else:
+            actual.append(t)
+    segmentos.append(actual)
+    subs = []
+    for seg in segmentos:
+        if seg[:1] == ["git"]:
+            sub, resto = _subcomando_git(seg[1:])
+            if sub == "stash" and resto[:1] and resto[0] in ("list", "show"):
+                continue
+            if sub in GIT_SOBRE_REPO:
+                subs.append(sub)
+    return tuple(dict.fromkeys(subs))
+
+
 def solo_lectura(comando: str) -> bool:
     """True si el comando de Bash no escribe nada (lista blanca). Ante la duda, False."""
     limpio = re.sub(r"\d?>&\d|\d?>\s*/dev/null", "", comando)
@@ -167,6 +216,7 @@ class Accion:
     cambio: str
     recurso: str
     escritura: bool
+    git_repo: tuple[str, ...] = ()  # subcomandos de git sobre todo el repositorio (GIT_SOBRE_REPO)
 
     def para_estado(self) -> dict:
         return {"herramienta": self.herramienta, "objetivo": self.objetivo, "cambio": self.cambio}
@@ -212,8 +262,9 @@ def accion_de(herramienta: str, entrada: dict, raiz: Path | None) -> Accion:
     if herramienta == "Bash":
         comando = entrada.get("command", "")
         cambio = entrada.get("description") or comando
-        return Accion("Bash", _recortar(comando, MAX_COMANDO), _recortar(cambio, MAX_COMANDO), "repo",
-                      not solo_lectura(comando))
+        escritura = not solo_lectura(comando)
+        return Accion("Bash", _recortar(comando, MAX_COMANDO), _recortar(cambio, MAX_COMANDO), "repo", escritura,
+                      git_sobre_repo(comando) if escritura else ())
     return Accion(herramienta, "", _recortar(str(entrada), MAX_COMANDO), "", False)
 
 

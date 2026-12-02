@@ -81,7 +81,9 @@ El estado que ve el decisor tiene la misma forma que en E-03 y E-04, para que la
 ```
 Se recorta para caber en 32k tokens: si falta sitio, pierde primero el historial de los otros agentes.
 
-**Lecturas.** `Bash` de solo lectura se concede sin preguntar al decisor, con `decisor = "regla"`. Cuenta como solo lectura una lista blanca: `ls`, `cat`, `head`, `tail`, `grep`/`rg`, `find` sin `-delete`/`-exec`, `git status|diff|log|show`, `uv run pytest` y `uv run python -c` sin redirecciones. Es la regla de E-04: lo que no escribe nunca choca. Cualquier otro `Bash` pasa por el decisor como escritura sobre el recurso `repo`.
+**Lecturas.** `Bash` de solo lectura se concede sin preguntar al decisor, con `decisor = "regla"`. Cuenta como solo lectura una lista blanca: `ls`, `cat`, `head`, `tail`, `grep`/`rg`, `find` sin `-delete`/`-exec`, `git status|diff|log|show`, `git branch` solo para listar, `git stash list|show` y `uv run pytest`, sin redirecciones; `uv run python -c` no, porque ejecuta código arbitrario (issue #12). Es la regla de E-04: lo que no escribe nunca choca. Cualquier otro `Bash` pasa por el decisor como escritura sobre el recurso `repo`.
+
+**git sobre todo el repositorio** (issue #13). `git add`, `commit`, `checkout`, `switch`, `restore`, `merge`, `rebase`, `reset`, `stash`, `pull`, `cherry-pick`, `clean`, `rm` y `mv` actúan sobre todo el árbol de trabajo o el índice, y en un checkout compartido afectan al trabajo sin confirmar de todos. No los decide el decisor, que no sabe nada del índice ni de la rama activa: por regla, esperan a cualquier otro agente activo que tenga locks de fichero (el lock transitorio `repo` de un Bash no cuenta), y si no hay ninguno se conceden sin llamar a ningún modelo. Al conceder un `commit`, `merge`, `pull`, `rebase` o `cherry-pick`, Médula recuerda al agente en el `additionalContext` que compare `git diff --cached --numstat` con lo que cree haber cambiado y que ejecute `git branch --show-current` en la misma llamada.
 
 ## 4. Hooks de Claude Code
 
