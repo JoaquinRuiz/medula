@@ -52,7 +52,7 @@ def test_quitar_deja_solo_lo_ajeno(tmp_path):
 def test_quitar_borra_settings_si_solo_era_de_medula(tmp_path):
     instalar(tmp_path)
     quitar(tmp_path)
-    assert not (tmp_path / ".claude" / "settings.json").exists()
+    assert not (tmp_path / ".claude").exists() and not (tmp_path / ".medula").exists()
 
 
 def test_cli_init(tmp_path, capsys):

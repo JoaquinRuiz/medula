@@ -105,4 +105,7 @@ def quitar(raiz: Path) -> list[str]:
     if hook.exists():
         hook.unlink()
         hecho.append(f"{CARPETA}/{HOOK} borrado (la base de datos, si la hay, se queda en {CARPETA}/)")
+    for carpeta in (raiz / ".claude", raiz / CARPETA):  # vacías, ya no pintan nada
+        if carpeta.is_dir() and not any(carpeta.iterdir()):
+            carpeta.rmdir()
     return hecho
