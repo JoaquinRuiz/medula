@@ -357,6 +357,25 @@ class Nucleo:
         return {}
 
 
+def _agente(cabecera: str, cuerpo: dict) -> str:
+    """El id del agente: la cabecera si el lanzador la fija (laboratorio); si no, uno estable por sesión de Claude Code,
+    que es lo normal al usar Médula en un repositorio propio (`medula init`)."""
+    if cabecera:
+        return cabecera
+    sesion = str(cuerpo.get("session_id") or "")
+    return f"S-{sesion[:8]}" if sesion else "S-anonima"
+
+
+def _texto(cabecera: str) -> str | None:
+    """Las cabeceras llegan como latin-1: una tarea con acentos (MEDULA_TAREA) se recompone como UTF-8."""
+    if not cabecera:
+        return None
+    try:
+        return cabecera.encode("latin-1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return cabecera
+
+
 def crear_app(config: Config) -> FastAPI:
     nucleo = Nucleo(config)
     app = FastAPI(title="Médula")
@@ -369,15 +388,15 @@ def crear_app(config: Config) -> FastAPI:
 
     @app.post("/acquire")
     def acquire(req_cuerpo: dict, x_medula_agente: str = Header(default=""), x_medula_tarea: str = Header(default="")):
-        return nucleo.acquire(x_medula_agente, x_medula_tarea, req_cuerpo)
+        return nucleo.acquire(_agente(x_medula_agente, req_cuerpo), _texto(x_medula_tarea), req_cuerpo)
 
     @app.post("/notify")
     def notify(req_cuerpo: dict, x_medula_agente: str = Header(default=""), x_medula_tarea: str = Header(default="")):
-        return nucleo.notify(x_medula_agente, x_medula_tarea, req_cuerpo)
+        return nucleo.notify(_agente(x_medula_agente, req_cuerpo), _texto(x_medula_tarea), req_cuerpo)
 
     @app.post("/release")
     def release(req_cuerpo: dict, x_medula_agente: str = Header(default="")):
-        return nucleo.release(x_medula_agente or req_cuerpo.get("agente", ""))
+        return nucleo.release(x_medula_agente or req_cuerpo.get("agente") or _agente("", req_cuerpo))
 
     @app.get("/estado")
     def estado():

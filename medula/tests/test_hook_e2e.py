@@ -14,7 +14,7 @@ from medula.servidor import crear_app
 
 from .test_servidor import AUTH, EXPORT, jev_fijo
 
-HOOK = Path(__file__).resolve().parents[1] / "hook" / "medula-hook.sh"
+HOOK = Path(__file__).resolve().parents[1] / "src" / "medula" / "medula-hook.sh"
 
 
 def puerto_libre() -> int:
@@ -63,10 +63,26 @@ def test_servidor_caido_bloquea_en_pre_y_no_en_post():
     assert ejecutar_hook("post", "A1", url, pre("Edit", **AUTH)).returncode == 0
 
 
-def test_sin_agente_bloquea():
-    r = subprocess.run([str(HOOK), "pre"], input="{}", capture_output=True, text=True,
-                       env={**os.environ, "MEDULA_URL": "http://x", "MEDULA_AGENTE": ""})
-    assert r.returncode == 2
+def test_sin_agente_cada_sesion_es_un_agente(servidor, fake):
+    """Fuera del laboratorio (medula init) no hay MEDULA_AGENTE: el agente es la sesión de Claude Code."""
+    from .test_servidor import jev_fijo
+    url, nucleo = servidor(espera_max=10)
+    fake.jev = jev_fijo({})
+    env = {"MEDULA_AGENTE": "", "MEDULA_TAREA": "Añadir el segundo factor"}
+    a = {**pre("Edit", **AUTH), "session_id": "aaaaaaaa-1111"}
+    b = {**pre("Write", **EXPORT), "session_id": "bbbbbbbb-2222"}
+    assert json.loads(ejecutar_hook("pre", "", url, a, **env).stdout)["hookSpecificOutput"]["permissionDecision"] == "allow"
+    assert json.loads(ejecutar_hook("pre", "", url, b, **env).stdout)["hookSpecificOutput"]["permissionDecision"] == "allow"
+    agentes = {x["id"]: x for x in nucleo.db.agentes()}
+    assert set(agentes) == {"S-aaaaaaaa", "S-bbbbbbbb"}
+    assert agentes["S-aaaaaaaa"]["tarea"] == "Añadir el segundo factor"  # la cabecera con acentos llega en UTF-8
+    assert ejecutar_hook("fin", "", url, {"hook_event_name": "SessionEnd", "session_id": "aaaaaaaa-1111"}).returncode == 0
+    assert nucleo.db.agente("S-aaaaaaaa")["estado"] == "terminado"
+
+
+def test_sin_servidor_el_mensaje_dice_como_arrancarlo():
+    r = ejecutar_hook("pre", "A1", f"http://127.0.0.1:{puerto_libre()}", pre("Edit", **AUTH))
+    assert r.returncode == 2 and "medula servir" in r.stderr
 
 
 def test_plazo_del_hook_agotado_bloquea_con_su_propio_mensaje(servidor, fake):

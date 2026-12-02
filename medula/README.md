@@ -26,6 +26,19 @@ Both thresholds are configurable and are meant to be set from the E-04 calibrati
 
 ## Usage
 
+In your own repository (see the main README):
+
+```sh
+medula init      # hook in .medula/, registered in .claude/settings.json; --quitar undoes it
+medula servir    # .medula/medula.db; jev with OPENROUTER_API_KEY, locks without it
+medula htop
+```
+
+Without `MEDULA_AGENTE`, each Claude Code session is one agent, identified by its `session_id`
+(`S-<first 8 characters>`). `MEDULA_TAREA` is an optional free-text task description.
+
+In the lab, the runners set everything explicitly:
+
 ```sh
 uv sync
 uv run --env-file ../.env medula servir --db run/medula.db --decisor jev --raiz <workspace> --tareas ../tasks
