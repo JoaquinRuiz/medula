@@ -7,6 +7,7 @@
 - results.png: tests de aceptación en verde por modo, media de las ejecuciones de v0.1.0 (results/summary.csv),
   con los conflictos reales detectados y los bloqueos innecesarios debajo de cada barra.
 - htop.png: `medula htop` sobre la base de datos de la ejecución d2, en su estado final.
+- thumbnail.png: miniatura cuadrada (240x240) con el nombre.
 
     uv run bench/galeria_producthunt.py
 """
@@ -119,8 +120,19 @@ def htop() -> None:
     lienzo.save(SALIDA / "htop.png")
 
 
+def miniatura() -> None:
+    lado = 240
+    img = Image.new("RGB", (lado, lado), (22, 24, 29))
+    d = ImageDraw.Draw(img)
+    for i, color in enumerate(((190, 140, 230), (110, 170, 235))):  # dos agentes, los colores de T1 y T2 en el GIF
+        d.rounded_rectangle((48, 70 + i * 34, 192, 86 + i * 34), radius=8, fill=color)
+    d.text((lado // 2, 178), "médula", font=fuente("Menlo.ttc", 36, 1), fill=(220, 223, 228), anchor="mm")
+    img.save(SALIDA / "thumbnail.png")
+
+
 if __name__ == "__main__":
     SALIDA.mkdir(parents=True, exist_ok=True)
     resultados()
     htop()
-    print(f"{SALIDA.relative_to(RAIZ)}: results.png, htop.png")
+    miniatura()
+    print(f"{SALIDA.relative_to(RAIZ)}: results.png, htop.png, thumbnail.png")
