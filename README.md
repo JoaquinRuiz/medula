@@ -25,6 +25,7 @@ what the other agents are doing.
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Tests need no API key](https://img.shields.io/badge/tests-no%20API%20key%20needed-brightgreen.svg)](#try-it-in-two-minutes-no-api-key)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#help-wanted-the-open-problems)
+[![Product Hunt](https://img.shields.io/badge/Product%20Hunt-M%C3%A9dula-DA552F?logo=producthunt&logoColor=white)](https://www.producthunt.com/products/medula)
 [![Raw evidence](https://img.shields.io/badge/runs-raw%20evidence%20published-informational)](./results/)
 
 <br>
